@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Experience 0214</title>
+  <style>
+    :root{
+      --bg1:#ffd1dc;   /* soft pink */
+      --bg2:#ffb3c7;   /* deeper pink */
+      --red:#b80f2b;   /* deep red */
+      --red2:#e0183c;  /* bright red */
+      --card:rgba(255,255,255,.55);
+      --card2:rgba(255,255,255,.35);
+      --shadow:0 18px 60px rgba(184,15,43,.18);
+      --radius:26px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-serif, Georgia, "Times New Roman", Times, serif;
+      color:var(--red);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(255,255,255,.55), transparent 55%),
+        radial-gradient(900px 600px at 85% 20%, rgba(255,255,255,.35), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* floating hearts background */
+    .hearts{
+      position:fixed; inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      filter: drop-shadow(0 10px 18px rgba(184,15,43,.12));
+      opacity:.55;
+    }
+    .heart{
+      position:absolute;
+      width:14px; height:14px;
+      background: var(--red2);
+      transform: rotate(45deg);
+      border-radius: 3px;
+      animation: floatUp linear infinite;
+      opacity:.9;
+    }
+    .heart::before,
+    .heart::after{
+      content:"";
+      position:absolute;
+      width:14px; height:14px;
+      background: var(--red2);
+      border-radius:50%;
+    }
+    .heart::before{ left:-7px; top:0; }
+    .heart::after{ top:-7px; left:0; }
+
+    @keyframes floatUp{
+      0%   { transform:translateY(110vh) rotate(45deg) scale(var(--s,1)); opacity:0; }
+      10%  { opacity:.85; }
+      100% { transform:translateY(-20vh) rotate(45deg) scale(var(--s,1)); opacity:0; }
+    }
+
+    /* layout */
+    .wrap{
+      position:relative;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .card{
+      width:min(680px, 92vw);
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border:1px solid rgba(184,15,43,.18);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px 28px;
+      backdrop-filter: blur(8px);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card::after{
+      content:"";
+      position:absolute; inset:-120px -120px auto auto;
+      width:240px; height:240px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.65), transparent 60%);
+      transform: rotate(12deg);
+      opacity:.65;
+      pointer-events:none;
+    }
+
+    .smallcaps{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      font-size:12px;
+      color:rgba(184,15,43,.82);
+    }
+
+    h1{
+      margin:10px 0 18px 0;
+      font-size: clamp(28px, 4.2vw, 42px);
+      line-height:1.08;
+      font-weight: 700;
+    }
+
+    .lines{
+      margin-top: 18px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      font-size: clamp(18px, 2.2vw, 22px);
+      line-height:1.25;
+    }
+
+    .line{
+      opacity:0;
+      transform: translateY(8px);
+      animation: reveal .7s ease forwards;
+    }
+    .line:nth-child(1){ animation-delay:.08s; }
+    .line:nth-child(2){ animation-delay:.26s; }
+    .line:nth-child(3){ animation-delay:.44s; }
+    .line:nth-child(4){ animation-delay:.62s; }
+
+    @keyframes reveal{
+      to{ opacity:1; transform: translateY(0); }
+    }
+
+    .btnrow{
+      margin-top: 26px;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:1px solid rgba(184,15,43,.28);
+      background: rgba(255,255,255,.65);
+      color: var(--red);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 999px;
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    button:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.78);
+      border-color: rgba(184,15,43,.42);
+    }
+    button:active{ transform: translateY(0); }
+
+    .primary{
+      background: rgba(184,15,43,.92);
+      color: rgba(255,255,255,.96);
+      border-color: rgba(184,15,43,.7);
+    }
+    .primary:hover{ background: rgba(224,24,60,.95); }
+
+    .hint{
+      margin-top: 14px;
+      font-size: 14px;
+      color: rgba(184,15,43,.70);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* screen switching */
+    .screen{
+      display:none;
+      animation: fadeIn .35s ease both;
+    }
+    .screen.active{ display:block; }
+
+    @keyframes fadeIn{
+      from{ opacity:0; transform: translateY(10px); }
+      to{ opacity:1; transform: translateY(0); }
+    }
+
+    /* details screen */
+    .sectionTitle{
+      margin-top: 18px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing:.06em;
+      text-transform: uppercase;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: rgba(184,15,43,.78);
+    }
+
+    .details{
+      margin-top: 10px;
+      display:grid;
+      gap:10px;
+      font-size: 18px;
+      line-height:1.35;
+    }
+
+    .details strong{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      letter-spacing:.04em;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: rgba(184,15,43,.72);
+      display:block;
+      margin-bottom: 4px;
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top: 10px;
+    }
+    @media (max-width:560px){
+      .grid2{ grid-template-columns:1fr; }
+    }
+
+    .pill{
+      padding: 14px 14px;
+      border-radius: 18px;
+      border:1px solid rgba(184,15,43,.18);
+      background: rgba(255,255,255,.52);
+    }
+
+    .includes{
+      margin-top: 10px;
+      display:grid;
+      gap:10px;
+      font-size: 20px;
+      line-height:1.25;
+    }
+
+    .includes .item{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border:1px dashed rgba(184,15,43,.22);
+      background: rgba(255,255,255,.40);
+    }
+    .includes .left{
+      font-weight:700;
+      letter-spacing:.01em;
+    }
+    .includes .right{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      opacity:.8;
+    }
+
+    .final{
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(184,15,43,.18);
+      font-size: 20px;
+      line-height:1.25;
+    }
+
+    .forYou{
+      margin-top: 10px;
+      font-size: 16px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      letter-spacing:.06em;
+      text-transform: uppercase;
+      color: rgba(184,15,43,.70);
+    }
+
+    /* playful "ignore" behavior */
+    .shake{
+      animation: shake .25s ease;
+    }
+    @keyframes shake{
+      0%,100%{ transform: translateX(0); }
+      25%{ transform: translateX(-6px); }
+      50%{ transform: translateX(6px); }
+      75%{ transform: translateX(-4px); }
+    }
+
+    /* tiny footer */
+    .footer{
+      position:fixed;
+      left:0; right:0; bottom:14px;
+      text-align:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size:12px;
+      color: rgba(184,15,43,.55);
+      pointer-events:none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <!-- Screen 1 -->
+      <section class="screen active" id="screen1">
+        <div class="smallcaps">Secret Experience</div>
+        <h1>0214</h1>
+
+        <div class="lines" aria-label="Invitation text">
+          <div class="line">You have been selected.</div>
+          <div class="line">A private experience has been prepared.</div>
+          <div class="line">One night only.</div>
+          <div class="line">February 14, 2026.</div>
+        </div>
+
+        <div class="btnrow">
+          <button class="primary" id="acceptBtn">Accept the invitation</button>
+          <button id="ignoreBtn">Ignore (not recommended)</button>
+        </div>
+
+        <div class="hint" id="hint"></div>
+      </section>
+
+      <!-- Screen 2 -->
+      <section class="screen" id="screen2">
+        <div class="smallcaps">Confirmation Received</div>
+        <h1>See you soon.</h1>
+
+        <div class="sectionTitle">Experience Details</div>
+
+        <div class="grid2">
+          <div class="pill">
+            <strong>Date</strong>
+            02/14/2026
+          </div>
+          <div class="pill">
+            <strong>Time</strong>
+            8:00 PM
+          </div>
+          <div class="pill" style="grid-column:1 / -1;">
+            <strong>Location</strong>
+            56 Ainslie Street, 2C<br/>
+            Brooklyn, New York, 11211
+          </div>
+        </div>
+
+        <div class="sectionTitle" style="margin-top:18px;">This experience includes</div>
+
+        <div class="includes">
+          <div class="item">
+            <div class="left">1 Starter</div>
+            <div class="right">included</div>
+          </div>
+          <div class="item">
+            <div class="left">2 Main Courses</div>
+            <div class="right">included</div>
+          </div>
+          <div class="item">
+            <div class="left">1 Sweet Ending</div>
+            <div class="right">included</div>
+          </div>
+          <div class="item">
+            <div class="left">1 House Drink</div>
+            <div class="right">included</div>
+          </div>
+        </div>
+
+        <div class="forYou">For you.</div>
+
+        <div class="final">
+          Dress comfortably.<br/>
+          You may want to stay.
+        </div>
+
+        <div class="btnrow" style="margin-top:22px;">
+          <button class="primary" id="backBtn">Back to the beginning</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="footer">💗</div>
+
+  <script>
+    // ====== Simple screen switching ======
+    const screen1 = document.getElementById('screen1');
+    const screen2 = document.getElementById('screen2');
+    const acceptBtn = document.getElementById('acceptBtn');
+    const ignoreBtn = document.getElementById('ignoreBtn');
+    const backBtn = document.getElementById('backBtn');
+    const hint = document.getElementById('hint');
+    const card = document.getElementById('card');
+
+    function showScreen(n){
+      if(n === 1){
+        screen2.classList.remove('active');
+        screen1.classList.add('active');
+        // reset hint
+        hint.textContent = "";
+      }else{
+        screen1.classList.remove('active');
+        screen2.classList.add('active');
+      }
+    }
+
+    acceptBtn.addEventListener('click', () => showScreen(2));
+    backBtn.addEventListener('click', () => showScreen(1));
+
+    // ====== Playful ignore behavior (not too dramatic) ======
+    let ignoreClicks = 0;
+    const ignoreLines = [
+      "Not recommended.",
+      "Try again 😌",
+      "Okay but… no.",
+      "Access denied.",
+      "Nice try.",
+      "Be serious."
+    ];
+
+    ignoreBtn.addEventListener('click', () => {
+      ignoreClicks++;
+      card.classList.remove('shake');
+      // trigger reflow for animation restart
+      void card.offsetWidth;
+      card.classList.add('shake');
+
+      const msg = ignoreLines[Math.min(ignoreClicks - 1, ignoreLines.length - 1)];
+      hint.textContent = msg;
+
+      // make the button slightly harder to click after a few tries (fun, still usable)
+      if(ignoreClicks >= 3){
+        const maxX = 140;
+        const maxY = 60;
+        const x = (Math.random() * 2 - 1) * maxX;
+        const y = (Math.random() * 2 - 1) * maxY;
+        ignoreBtn.style.transform = `translate(${x}px, ${y}px)`;
+      }
+      if(ignoreClicks >= 6){
+        ignoreBtn.textContent = "Okay fine, accept it";
+        ignoreBtn.classList.add('primary');
+        ignoreBtn.onclick = () => showScreen(2);
+      }
+    });
+
+    // ====== Floating hearts generator ======
+    const hearts = document.getElementById('hearts');
+    const HEART_COUNT = 18;
+
+    function spawnHeart(){
+      const h = document.createElement('div');
+      h.className = 'heart';
+
+      const left = Math.random() * 100;
+      const dur = 10 + Math.random() * 10;      // 10-20s
+      const delay = Math.random() * 6;          // 0-6s
+      const scale = 0.7 + Math.random() * 1.2;  // 0.7-1.9
+
+      h.style.left = left + 'vw';
+      h.style.animationDuration = dur + 's';
+      h.style.animationDelay = delay + 's';
+      h.style.setProperty('--s', scale.toFixed(2));
+
+      hearts.appendChild(h);
+
+      // cleanup after animation
+      const total = (dur + delay) * 1000;
+      setTimeout(() => h.remove(), total + 200);
+    }
+
+    // keep a gentle, continuous background
+    for(let i=0; i<HEART_COUNT; i++){
+      setTimeout(spawnHeart, i * 350);
+    }
+    setInterval(spawnHeart, 900);
+
+    // optional: allow Enter key to accept on first screen
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' && screen1.classList.contains('active')){
+        showScreen(2);
+      }
+      if(e.key === 'Escape' && screen2.classList.contains('active')){
+        showScreen(1);
+      }
+    });
+  </script>
+</body>
+</html>
